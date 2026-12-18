@@ -1,0 +1,32 @@
+{
+  "en": {
+    "text": "Two equal halves make one whole.",
+    "audio": true,
+    "origin": "authored prepared example",
+    "native_review": "pending"
+  },
+  "es": {
+    "text": "Dos mitades iguales forman un entero.",
+    "audio": true,
+    "origin": "authored prepared example",
+    "native_review": "pending"
+  },
+  "ta": {
+    "text": "இரண்டு சமமான பாதிகள் ஒரு முழுமையை உருவாக்குகின்றன.",
+    "audio": true,
+    "origin": "authored prepared example",
+    "native_review": "pending"
+  },
+  "ar": {
+    "text": "نصفان متساويان يشكلان واحدًا كاملًا.",
+    "audio": true,
+    "origin": "authored prepared example",
+    "native_review": "pending"
+  },
+  "uk": {
+    "text": "Дві рівні половини утворюють одне ціле.",
+    "audio": true,
+    "origin": "authored prepared example",
+    "native_review": "pending"
+  }
+}

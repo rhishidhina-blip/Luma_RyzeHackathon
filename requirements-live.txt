@@ -1,0 +1,4 @@
+ctranslate2==4.6.3
+transformers==4.57.6
+piper-tts==1.4.1
+pypdf>=6,<7
