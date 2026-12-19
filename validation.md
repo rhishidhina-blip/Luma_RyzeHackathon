@@ -6,7 +6,7 @@ This report records Luma’s software tests, local inference runs, and informal 
 
 | Area | Existing evidence | Result and limit |
 |---|---|---|
-| Software regression | Current submission checkout, 177 tests | 175 passed, 2 optional PDF tests skipped. Includes a firmware host mixer regression. |
+| Software regression | Recorded submission checkout, 177 tests | 175 passed, 2 optional PDF tests skipped. Includes a firmware host mixer regression. |
 | Live lesson creation | Recorded live runs from plant, fractions, and water-cycle sources | Successful previews/published packs in selected runs. Prior runs also contain invalid drafts and question-quality defects. This is not a five-document accuracy study. |
 | Local model timing | One baseline and one optimized run on the same plant source | 172.11 s versus 124.06 s, observed 27.9% reduction. One run per path. |
 | Tutoring | At least two successful timed requests from recorded app runs | 28.71 s and 23.78 s. Similar Spanish roots question. Another attempt used fallback. Not 20 distinct correctness-scored questions. |
@@ -15,17 +15,30 @@ This report records Luma’s software tests, local inference runs, and informal 
 | Seat separation | Scripted interaction records and automated isolation tests | Peer state remained unchanged in selected interactions. No 20-interaction study. |
 | OCR and document import | Five ingestion tests; one integration test creates DOCX, native PDF, JPEG, and mixed PDF | Extraction paths exercised. No distinct five-document OCR accuracy set or CER/WER. |
 | Resource use | Selected pipeline runs | Parent/child peak RSS and parent CPU recorded. No profile for every major operation. |
-| Physical hardware | User-reported bench checks; software protocol and mixer tests | No counted reliability run. Firmware compile, final upload, and physical isolation acceptance remain incomplete. |
+| Physical hardware | Physical prototype demonstrations, bench checks, software protocol and mixer tests | Preliminary physical functionality demonstrated. Formal isolation and reliability studies remain outstanding. |
 
 ## Software regression and scripted behavior
 
-The latest submission checkout suite discovered **177 tests, with 175 passing and 2 optional PDF checks skipped**. The skipped tests require the optional `pypdf` package. This suite covers application behavior, generation and ingestion, tutor paths, learner progression, session recovery, device protocol, and a host-compiled C++ firmware mixer harness.
+A recorded submission checkout test suite discovered **177 tests, with 175 passing and 2 optional PDF checks skipped**. The skipped tests require the optional `pypdf` package. This suite covers application behavior, generation and ingestion, tutor paths, learner progression, session recovery, device protocol, and a host-compiled C++ firmware mixer harness.
 
 An earlier development snapshot recorded 152 passes and 2 skips out of 154 tests. Each count refers to a separate code snapshot.
 
 Scripted learner tests cover wrong-answer explanations, requiring a fresh question after assistance, mastery rules, answer confirmation, seat isolation, subject switching, and restart recovery. These are software tests with scripted inputs. They do not measure real learner outcomes.
 
 Device bridge tests cover authenticated status requests, expired sessions and tokens, interleaved seat captures, stale completion rejection, audio resampling/downmix, playback gating, and interruption behavior. The firmware mixer harness has exercised A-only, B-only, simultaneous private channels, replay with stale queued audio, and group speaker routing. Host tests do not establish electrical or acoustic behavior of a physical board.
+
+
+### Final submission regression check
+
+On December 19, 2026, the submission checkout was tested using Python 3.14.4.
+
+- Total tests: 177
+- Passed: 175
+- Failed: 0
+- Skipped: 2 optional PDF tests
+- Execution time: 12.202 seconds
+
+Command: `python3 -m unittest discover -s tests`
 
 ## Live local inference
 
@@ -110,7 +123,27 @@ Firmware and laptop-side software tests cover the device protocol, route selecti
 
 Project notes record user-reported successful microphone recognition, tutoring, and audible headphone output. A user single-microphone check established the observed L/R pin-to-seat mapping and prompted a firmware update. Notes also report that reconnecting the missing DAC left-output path restored audible headphones. These are qualitative reports without a counted number of button/audio trials.
 
-The records explicitly state that physical audio verification is incomplete. Full firmware compilation and upload, simultaneous microphone capture after the latest change, final speaker isolation, electrical safety, and repeatable hardware reliability remain unverified. There is no 50-interaction physical trial.
+Subsequent prototype development completed firmware compilation, upload, and preliminary physical functionality checks. Microphone input, learner controls, headphone playback, and interactive tutoring were demonstrated. Simultaneous microphone capture after the latest change, quantified acoustic isolation, electrical safety, and repeatable hardware reliability have not been formally established. There is no 50-interaction physical trial.
+
+
+## Final prototype demonstration evidence
+
+The final hackathon prototype was evaluated through preliminary functional demonstrations of the learner terminal and educator software.
+
+| Demonstrated capability | Evidence | Scope |
+|---|---|---|
+| Integrated prototype | [Final demonstration](https://www.youtube.com/watch?v=i51VRslA2OY) | Physical terminal and educational software workflow |
+| Independent learner sessions | [Dual-seat demonstration](https://youtu.be/8PQoZf0wbhw) | Separate learner session state |
+| Interactive comprehension assessment | [English assessment](https://youtu.be/UkKlHlV9-Q4) | Learner responses and interactive progression |
+| Multilingual AI tutoring | [Spanish tutoring](https://youtu.be/Wsu8T6mTlpE) | Conversational tutoring in Spanish |
+| Multilingual AI tutoring | [Tamil tutoring](https://youtu.be/6LJFYWtnho0) | Conversational tutoring in Tamil |
+| Document ingestion | [Educator upload and OCR](https://youtu.be/R1pCfDalCwc) | Educator document upload and text extraction |
+
+Additional prepared audio samples illustrate English, Spanish, Tamil, Arabic, and Ukrainian speech output.
+
+See [multilingual audio samples](docs/AUDIO.md) and [hardware documentation](docs/HARDWARE.md).
+
+The supplementary recordings include condensed sequences and are intended as qualitative demonstrations, not latency benchmarks. They do not establish educational effectiveness, translation accuracy, quantified acoustic isolation, or deployment-scale reliability.
 
 ## Additional validation already performed
 
@@ -133,4 +166,4 @@ The archived measurements below are retained in the development workspace. The s
 
 ## Interpretation
 
-Existing results demonstrate selected software paths and local model inference on one development machine. They do not establish broad factual accuracy, translation quality, speech recognition accuracy, cross-platform performance, all-features offline operation, or physical hardware reliability. Treat the evidence as preliminary prototype validation and retain the limitations alongside any public claims.
+Existing results demonstrate selected software paths, local model inference on one development machine, and preliminary functionality of the assembled physical prototype. They do not establish broad factual accuracy, translation quality, speech recognition accuracy, cross-platform performance, all-features offline operation, or physical hardware reliability. Treat the evidence as preliminary prototype validation and retain the limitations alongside any public claims.

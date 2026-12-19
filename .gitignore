@@ -47,3 +47,12 @@ core.*
 /.luma/
 
 /.omx-state-locks.identity.json
+
+# Operating system metadata
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak

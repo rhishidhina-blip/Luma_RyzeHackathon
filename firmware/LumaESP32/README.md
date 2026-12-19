@@ -27,4 +27,4 @@ Talk records an assessment answer, or interrupts lesson narration for a tutor qu
 | `GET /device/play/{A\|B}` | Retrieve the next eligible WAV |
 | `POST /device/complete/{A\|B}` | Acknowledge the matching session and playback token |
 
-The bridge expects `X-Luma-Token` for device requests. Headers and response details are in [the firmware](LumaESP32.ino) and [host handler](../../ryze/app.py). Board compilation and physical checks remain pending.
+The bridge expects `X-Luma-Token` for device requests. Headers and response details are in [the firmware](LumaESP32.ino) and [host handler](../../ryze/app.py). Firmware compilation and preliminary physical testing have been completed on the prototype.
