@@ -1,12 +1,12 @@
 # Luma validation record
 
-This document consolidates existing saved validation evidence for the Luma prototype. It reports prior results only. No tests were run to prepare this document. Counts refer to recorded runs, not guarantees of future behavior. Automated checks, scripted model runs, and physical hardware checks are labeled separately.
+This report records Luma’s software tests, local inference runs, and informal bench checks. The prototype measurements come from the development workspace. See the [submission audit](docs/SUBMISSION.md) for checks on the submission checkout.
 
 ## At a glance
 
 | Area | Existing evidence | Result and limit |
 |---|---|---|
-| Software regression | Latest separate submission-copy run: 176 tests | 174 passed, 2 optional PDF tests skipped. Includes a firmware host mixer regression. |
+| Software regression | Current submission checkout, 177 tests | 175 passed, 2 optional PDF tests skipped. Includes a firmware host mixer regression. |
 | Live lesson creation | Recorded live runs from plant, fractions, and water-cycle sources | Successful previews/published packs in selected runs. Prior runs also contain invalid drafts and question-quality defects. This is not a five-document accuracy study. |
 | Local model timing | One baseline and one optimized run on the same plant source | 172.11 s versus 124.06 s, observed 27.9% reduction. One run per path. |
 | Tutoring | At least two successful timed requests from recorded app runs | 28.71 s and 23.78 s. Similar Spanish roots question. Another attempt used fallback. Not 20 distinct correctness-scored questions. |
@@ -19,9 +19,9 @@ This document consolidates existing saved validation evidence for the Luma proto
 
 ## Software regression and scripted behavior
 
-The latest recorded full suite in the separate public-submission workspace discovered **176 tests, with 174 passing and 2 optional PDF checks skipped**. The skipped tests require the optional `pypdf` package. This suite covers application behavior, generation and ingestion, tutor paths, learner progression, session recovery, device protocol, and a host-compiled C++ firmware mixer harness.
+The latest submission checkout suite discovered **177 tests, with 175 passing and 2 optional PDF checks skipped**. The skipped tests require the optional `pypdf` package. This suite covers application behavior, generation and ingestion, tutor paths, learner progression, session recovery, device protocol, and a host-compiled C++ firmware mixer harness.
 
-Previously recorded suite runs in the development workspace used different code snapshots and should not be combined with the latest count. For example, `FINAL_READINESS.md` records 154 tests with 152 passing and 2 skips. Other progress entries record earlier suite sizes. These historical counts show test evolution, not additional independent validation samples.
+An earlier development snapshot recorded 152 passes and 2 skips out of 154 tests. Each count refers to a separate code snapshot.
 
 Scripted learner tests cover wrong-answer explanations, requiring a fresh question after assistance, mastery rules, answer confirmation, seat isolation, subject switching, and restart recovery. These are software tests with scripted inputs. They do not measure real learner outcomes.
 
@@ -30,6 +30,8 @@ Device bridge tests cover authenticated status requests, expired sessions and to
 ## Live local inference
 
 Recorded runs used local Qwen, NLLB, Whisper, and Piper components. Network blocking was explicitly applied in selected integration runs. These measurements describe the recorded machine and model configuration only.
+
+The submission checkout passed `python3 -m ryze preflight` with the existing tools and models and an isolated temporary runtime root. The command exited 0 after one LLM probe, a translation probe stage, and one synthetic speech round trip for each of five voices. It warned about the tokenizer regex and missing optional PyTorch. This check covers the provisioned development machine. Clean installation, network-disconnected operation, and output quality are separate checks.
 
 ### Lesson generation
 
@@ -80,6 +82,8 @@ A saved language probe translates one English plant sentence into Spanish, Tamil
 
 No scored meaning-preservation rubric or five independent examples per target language is recorded. The notes identify meaning changes in Ukrainian in an earlier five-language run, so these results should not be presented as proof of translation accuracy.
 
+Translation-model coverage is broader than the delivery languages configured for the prototype. The five prepared speech samples illustrate output in those languages. The live launcher configures English and Spanish voices by default. Quality across source types, accents, and spontaneous speech is still open. [Live setup](docs/SETUP.md)
+
 ### Offline operation
 
 A network-blocked run is recorded with Python network connections blocked. It ingested one plants document and generated one lesson preview using local inference. Other saved local model generation runs demonstrate offline-capable paths.
@@ -98,30 +102,25 @@ A recorded live interaction exercised language switching across English, Spanish
 
 A separate saved recovery scenario reports both seats restored after restart, revisions matched, and peer state unchanged. Automated tests add coverage for concurrent grading, interleaved seat audio, replay isolation, per-seat sessions, subject switching, and restart progress.
 
-These results are useful functional checks. No 20-interaction study with predefined interference criteria and a counted result log is present.
+A counted 20-interaction isolation study is pending.
 
 ## Hardware and physical checks
 
 Firmware and laptop-side software tests cover the device protocol, route selection, capture chunk ordering, stale session handling, replay, and simulated playback acknowledgements. A host-compiled mixer harness checks expected sample routing.
 
-Project notes record user-reported successful microphone recognition, tutoring, and audible headphone output. A user single-microphone check established the observed L/R pin-to-seat mapping and prompted a firmware update. Notes also describe a prior speaker output issue corrected at the bench. These are qualitative reports without a counted number of button/audio trials.
+Project notes record user-reported successful microphone recognition, tutoring, and audible headphone output. A user single-microphone check established the observed L/R pin-to-seat mapping and prompted a firmware update. Notes also report that reconnecting the missing DAC left-output path restored audible headphones. These are qualitative reports without a counted number of button/audio trials.
 
 The records explicitly state that physical audio verification is incomplete. Full firmware compilation and upload, simultaneous microphone capture after the latest change, final speaker isolation, electrical safety, and repeatable hardware reliability remain unverified. There is no 50-interaction physical trial.
 
 ## Additional validation already performed
 
-The available validation extends beyond the proposed metrics:
-
 - Checkpoint and restart recovery, including rejection of corrupt or stale generation state.
 - Source grounding, citation checks, arithmetic validation, blind answer review, and rejection of known bad lesson content.
-- Device request authentication, stale token/session handling, bounded and ordered audio chunks, and foreign-seat rejection.
-- Replay and lesson interruption behavior, audio format conversion, and two-seat capture separation in software.
-- Learner mastery, wrong-answer feedback, fresh question behavior after assistance, language switching, and subject resumption.
-- Local model preflight and speech synthesis/transcription probes in five configured languages.
+- Foreign-seat requests are rejected in the bridge tests.
 
 ## Evidence locations
 
-Development-workspace records reviewed for this summary include:
+The archived measurements below are retained in the development workspace. The submission includes the summary and software tests. See [the submission audit](docs/SUBMISSION.md) for checkout verification.
 
 - `FINAL_READINESS.md` and `OVERNIGHT_REPORT.md`
 - `validation/final-readiness/live-results-final.json`, `SUMMARY.json`, `interaction.json`, and `resume.json`

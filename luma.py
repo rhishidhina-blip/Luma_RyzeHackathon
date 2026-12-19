@@ -78,7 +78,7 @@ VOICES = {
     "EN": ("en/en_US/lessac/medium/en_US-lessac-medium.onnx", "217ddc7",
            "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f"),
     "ES": ("es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx", "0ca208a",
-           "234dc4cf0fdb53ccb76b9b2c4d7ef1330364762674c1b62d8608c528a54"),
+           "234dc4cf0fdb53ccb76b9b2c4d7ef1330364762674c1b78c1b62d8608c528a54"),
 }
 
 

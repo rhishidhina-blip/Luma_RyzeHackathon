@@ -2,21 +2,34 @@
 
 ```mermaid
 flowchart LR
-    Source["Local lesson source"] --> Intake["Source extraction and review"]
-    Educator["Educator studio · browser"] --> Intake
-    Intake --> Preview["Evidence-grounded generation and validation"]
-    Preview --> Approval["Educator approval"]
-    Approval --> Store[("Local lesson packs and progress")]
-    Store --> A["Learner seat A"]
-    Store --> B["Learner seat B"]
-    Preview <--> Models["Local LLM, translation and TTS"]
-    A <--> Speech["Local recognition, tutoring and synthesis"]
-    B <--> Speech
-    A <--> Bridge["Token-authenticated device HTTP bridge"]
-    B <--> Bridge
-    Bridge <-->|"PCM uploads, WAV playback and controls"| ESP["ESP32 terminal"]
-    Mic["Two I²S microphones"] --> ESP
-    ESP --> DAC["I²S DAC and headphone amplifiers"]
+    Source["Local lesson source"]
+    Browser["Educator and learner browser pages"]
+    subgraph Host["Laptop · Python HTTP application"]
+        Intake["Source extraction"]
+        Preview["Generate and validate preview"]
+        Approval["Educator approval"]
+        Store[("Local lesson packs, audio and progress")]
+        A["Seat A state"]
+        B["Seat B state"]
+        Bridge["Token-authenticated device HTTP bridge"]
+        Models["Local LLM, translation, Whisper and Piper"]
+        Intake --> Preview --> Approval --> Store
+        Store <--> A
+        Store <--> B
+        Preview <--> Models
+        A <--> Models
+        B <--> Models
+        A <--> Bridge
+        B <--> Bridge
+    end
+    Source --> Intake
+    Browser <--> Intake
+    Browser --> Approval
+    Browser <--> A
+    Browser <--> B
+    Bridge <-->|"Local Wi-Fi · PCM, WAV and controls"| ESP["ESP32 terminal"]
+    Mic["Two I²S microphone slots"] --> ESP
+    ESP --> DAC["Stereo DAC and headphone amplifiers"]
     ESP --> Speaker["Group amplifier and physical speaker isolation"]
 ```
 
@@ -26,4 +39,8 @@ flowchart LR
 - The device polls status, sends controls and ordered mono PCM chunks, fetches seat-specific WAV clips, and acknowledges completion. The host checks session and playback identifiers. The terminal transmits separate channels in headphone mode and duplicates A into both channels in host-selected speaker mode. See [firmware](../firmware/LumaESP32/LumaESP32.ino).
 - Fixture mode substitutes scripted services. Local runtime directories can contain uploaded source, generated lesson material, derived audio and learner state. Keep these directories private.
 
-The browser-only runtime binds loopback by default. Enabling the ESP32 bridge adds a LAN listener with a shared device token and plain HTTP. The token authorizes requests but does not encrypt the network traffic. See [submission audit](SUBMISSION.md).
+The browser-only runtime binds loopback by default. With device mode enabled, the same HTTP server defaults to listening on all interfaces and serves both browser and ESP32 routes. The device sends its token and audio over plain HTTP. See the [submission audit](SUBMISSION.md).
+
+## What has been shown
+
+Recorded local inference produced lesson previews and tutor audio. Scripted interactions and host tests exercised seat independence and progress recovery. Physical audio isolation, repeatable hardware reliability, and serving multiple terminals from one host need separate validation. [Validation record](../validation.md)

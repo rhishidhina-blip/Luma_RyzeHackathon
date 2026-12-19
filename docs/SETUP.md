@@ -14,13 +14,27 @@ The first command stays in the foreground. Run the other commands from another t
 
 ## Live runtime
 
-The launcher targets the following 64-bit systems. Install Python 3.12 before running the commands in the [README](../README.md#run-luma-with-local-ai).
+Linux and Windows WSL are the primary setup targets. The launcher also has paths for native Windows and macOS. Clean installation on those platforms still needs acceptance checks. Install 64-bit Python 3.12 before running the launcher.
 
 | System | Prerequisites |
 | --- | --- |
 | Linux and WSL | A glibc-based distribution, Python with `venv`, and CMake plus a C++ compiler to build whisper.cpp when `whisper-cli` is absent. Install `paplay`, `aplay`, or FFplay for WAV playback. WSL needs a working audio connection to Windows, such as WSLg. |
 | Windows x64 | Python with the Windows `py` launcher and the Microsoft Visual C++ runtime. Playback uses Python's Windows WAV support. |
 | macOS | Python 3.12 and CMake plus Xcode Command Line Tools to build missing native tools. Apple Silicon uses the pinned llama.cpp release binary. Intel Macs build it locally if needed. Playback uses `afplay`. |
+
+On Linux, WSL and macOS, open a shell in the checkout. For WSL, install the Linux prerequisites inside the distribution and open the displayed loopback URL from your Windows browser if localhost forwarding is available.
+
+```bash
+python3.12 luma.py setup
+python3.12 luma.py start
+```
+
+For native Windows x64, run from PowerShell in the checkout.
+
+```powershell
+py -3.12 luma.py setup
+py -3.12 luma.py start
+```
 
 The first setup needs internet access, temporary build space, and several gigabytes for model downloads and dependencies. It uses the checkout's ignored `.luma/` directory and needs no administrator access after prerequisites have been installed. Completed downloads are reused. Setup fails if a live inference check fails. `start` launches a CPU llama.cpp server and Luma, both on loopback, and shuts the model process down when Luma exits. Press Ctrl+C to stop. The packaged setup uses one system audio output for both seats. Follow the manual configuration for separate outputs or ESP32 hardware.
 
@@ -37,7 +51,18 @@ To repeat the installed model probes, run `python3.12 luma.py doctor` (Windows: 
 
 The launcher honors `LUMA_LLAMA_SERVER`, `RYZE_STT_BIN`, `RYZE_LLM_MODEL`, `RYZE_STT_MODEL`, `RYZE_TTS_BIN`, `RYZE_TTS_MODELS_DIR`, per-language voice settings, and `RYZE_TRANSLATION_MODEL` from the environment. Set paths before setup and each subsequent launch. You can also set `RYZE_LLM_SERVER_URL` to a compatible loopback llama.cpp server you manage. The model path must identify the same GGUF used by that server. Choose an unused app port with `start --port 8770`.
 
-For a fully manual installation, create a Python environment with the dependencies needed for your use, and install the model CLIs separately. Set the real model locations in a private `.env` copied from the [runtime example](../examples/runtime.env.example). Model weights and voices are acquired separately. Check upstream terms for each artifact you choose.
+On Linux or WSL, you can run the app directly with your existing local binaries, weights and Python environment. This is the closest match to a working `llama-completion` setup. Copy the [runtime example](../examples/runtime.env.example) to a private `.env` and replace the sample paths. Use the Python interpreter from the existing environment that has CTranslate2 and Transformers installed. The path below is a placeholder.
+
+```bash
+source ./.env
+LUMA_PYTHON=/path/to/your/venv/bin/python
+env -u RYZE_DEVICE_TOKEN "$LUMA_PYTHON" -m ryze preflight --root runtime/live
+env -u RYZE_DEVICE_TOKEN "$LUMA_PYTHON" -m ryze serve --root runtime/live --host 127.0.0.1 --player "ffplay -nodisp -autoexit"
+```
+
+This direct preflight passed with the existing Linux toolchain and a separate runtime directory. It exercised the local lesson model, a translation probe stage and five synthetic voice round trips. This check used the existing Python 3.14.4 environment and provisioned models. A fresh launcher installation still needs to be checked.
+
+For a new manual environment, use the requirements below. Model weights and voices are acquired separately.
 
 | Service | Required local pieces |
 | --- | --- |
@@ -49,22 +74,12 @@ For a fully manual installation, create a Python environment with the dependenci
 | Native document extraction and local OCR | Configured helper Python with PyMuPDF for PDF, python-docx for DOCX, Pillow and NumPy for images, and PaddleOCR and a compatible PaddlePaddle runtime when OCR is needed. Set `RYZE_OCR_PYTHON` and `RYZE_OCR_MODELS`. Model folder and per-language recognizer names are defined in the [worker](../ryze/ocr_worker.py). Each required OCR model folder contains `inference.yml`, `inference.json`, and `inference.pdiparams`. |
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
-# Optional PDF importer dependency.
-python3 -m pip install -r requirements-pdf.txt
-# Required if using the local NLLB translator.
-python3 -m pip install ctranslate2 transformers
-cp examples/runtime.env.example .env
+python -m pip install -r requirements-live.txt -r requirements-pdf.txt
 ```
 
-Edit `.env` before running the following commands. Package wheels for translation and OCR depend on your Python and platform. Choose compatible environments for the optional services. The extraction worker can use a different Python from the app.
-
-```bash
-source ./.env
-python3 -m ryze preflight --root runtime/live
-python3 -m ryze serve --root runtime/live --player "ffplay -nodisp -autoexit"
-```
+Then follow the direct launch above with `LUMA_PYTHON` set to `.venv/bin/python`. Package wheels vary by Python version and platform. The optional extraction worker can use a separate Python environment.
 
 The browser-only live command requires a local WAV player for each seat. The example uses FFplay for both seats. Use `--player-a` and `--player-b` for separate output commands if needed. Use the studio to add an authorized lesson source, generate a preview, verify content and audio, approve it, then start seats. For hardware, follow [ESP32 setup](../firmware/LumaESP32/README.md). The source tree retains the internal Python module name `ryze`.
 

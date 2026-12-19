@@ -45,3 +45,5 @@ core
 core.*
 
 /.luma/
+
+/.omx-state-locks.identity.json

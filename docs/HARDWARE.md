@@ -1,6 +1,6 @@
 # Prototype hardware BOM
 
-Quantities describe the design represented by the firmware and bench notes. PCB or breakout markings, installed quantities, and wiring need as-built confirmation. Prices and electrical test results are omitted.
+Quantities describe the design represented by the firmware and bench notes. PCB or breakout markings, installed quantities, and wiring need as-built confirmation. This is a design BOM for one two-seat terminal. Electrical acceptance is pending.
 
 | Design quantity | Component | Function and evidence |
 | --- | --- | --- |
@@ -13,8 +13,16 @@ Quantities describe the design represented by the firmware and bench notes. PCB 
 | 6 plus 1 optional | Momentary switches | Talk, Replay and Next per seat, plus optional output intent. See [firmware](../firmware/LumaESP32/LumaESP32.ino). |
 | 2 | LEDs with suitable current limiting | Seat indicators. Installed resistors and LEDs are unverified. |
 | 1 planned | 100 kΩ SD pull-down | Shared microphone data line. See the [INMP441 datasheet, figure 7](https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf#page=11). |
-| 1 | Laptop and local Wi-Fi | Runs inference, stores lessons and serves the terminal. Actual compute requirements and tested capacity are unverified. |
 | As needed | Power, interconnects, mounting and enclosure | Verify as built before documenting exact parts. CAD placeholder is in the README. |
+
+## Cost scope
+
+| Cost category | Included items | Price evidence |
+| --- | --- | --- |
+| One two-seat terminal | Board, microphones, DAC, amplifiers, controls, audio outputs, power, wiring and enclosure | Pending exact board and breakout identifiers, quantities and receipts or supplier quotes. A chip quote does not price its breakout. |
+| Total deployment | Terminal hardware plus a shared host computer, the local network, power, installation and replacements | Pending deployment size, host specification and measured capacity. One two-seat terminal does not establish how many terminals a host can serve. |
+
+For an itemized total, record the supplier, exact part, quote date and currency, quantity, unit price, and whether shipping and tax are included. A reused laptop can reduce cash expenditure while remaining part of the deployment.
 
 ## Firmware GPIO map
 
@@ -28,6 +36,8 @@ Quantities describe the design represented by the firmware and bench notes. PCB 
 | Optional output intent | 16 |
 
 Buttons are active low. The default RX format is 16 kHz stereo with 32-bit slots, and TX uses 16 kHz stereo with 16-bit slots. The code maps seat A to RX slot 1 and B to slot 0. Confirm slot assignment on the actual board. The sketch has build options for alternative pins and TX slot width. Verify breakout straps, signal levels, common grounds, amplifier loads, and headphone levels against the exact installed parts before use.
+
+The speaker amplifier shares the TX digital bus with the DAC. The host chooses whether seat A is duplicated to both channels. The optional mode button cannot confirm the analog switch position. The PCM5102A supplies a line-level signal to the headphone amplifier stages. [Firmware mixer](../firmware/LumaESP32/LumaESP32.ino) · [Host audio-mode controls](../ryze/app.py) · [Texas Instruments PCM5102A](https://www.ti.com/product/PCM5102A)
 
 ## Bench acceptance pending
 

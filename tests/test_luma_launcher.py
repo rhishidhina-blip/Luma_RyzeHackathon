@@ -10,6 +10,19 @@ import luma
 
 
 class LauncherTests(unittest.TestCase):
+    def test_artifact_pins_use_complete_sha256_digests(self):
+        digests = {
+            **{platform: digest for platform, (_, digest) in luma.LLAMA_BINARIES.items()},
+            "whisper Windows": luma.WHISPER_WINDOWS.sha256,
+            **{name: artifact.sha256 for name, artifact in luma.MODEL_FILES.items()},
+            **{name: artifact.sha256 for name, artifact in luma.TRANSLATOR_FILES.items()
+               if artifact.sha256},
+            **{locale: digest for locale, (_, _, digest) in luma.VOICES.items()},
+        }
+        for name, digest in digests.items():
+            with self.subTest(artifact=name):
+                self.assertRegex(digest, r"\A[0-9a-f]{64}\Z")
+
     def test_corrupt_download_never_replaces_preexisting_file(self):
         class Response(BytesIO):
             def geturl(self):
